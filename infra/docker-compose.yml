@@ -40,10 +40,24 @@ services:
       timeout: 3s
       retries: 10
 
+  mongodb:
+    image: mongo:7
+    container_name: evolution-mongodb
+    restart: unless-stopped
+
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
+
+    ports:
+      - "27017:27017"
+
+    volumes:
+      - mongodb_data:/data/db
+
   evolution-go:
     image: evoapicloud/evolution-go:0.7.3
     container_name: evolution-go
-
     restart: unless-stopped
 
     depends_on:
@@ -54,14 +68,13 @@ services:
 
     ports:
       - "8081:8081"
+
     extra_hosts:
       - "host.docker.internal:host-gateway"
 
     environment:
       SERVER_PORT: 8081
-
       CLIENT_NAME: evolution
-
       GLOBAL_API_KEY: ${GLOBAL_API_KEY}
 
       POSTGRES_AUTH_DB: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/evogo_auth?sslmode=disable
@@ -77,3 +90,4 @@ services:
 volumes:
   postgres_data:
   redis_data:
+  mongodb_data:
